@@ -1,0 +1,173 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+/* Strictly single light theme (MIT Lite boundary: no dark mode) */
+:root {
+  color-scheme: light;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+
+  /* Apple / Linear alabaster palette */
+  --bg-page: #f5f5f7;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f5f5f7;
+  --bg-header: rgba(245, 245, 247, 0.82);
+
+  --border-hairline: rgba(0, 0, 0, 0.055);
+  --border-card-hover: rgba(0, 0, 0, 0.11);
+  --border-subtle: rgba(0, 0, 0, 0.07);
+
+  --text-primary: #1d1d1f;
+  --text-secondary: #515154;
+  --text-muted: #636368;
+
+  /* #0071E3 for white surfaces & focus rings (>= 4.7:1 on #FFF); #0066CC for alabaster links (>= 5.1:1 on #F5F5F7) */
+  --accent: #0071e3;
+  --accent-text: #0066cc;
+
+  --btn-primary-bg: #1d1d1f;
+  --btn-primary-fg: #ffffff;
+  --btn-primary-hover: #323236;
+
+  --shadow-card: 0 2px 6px rgba(0, 0, 0, 0.02), 0 14px 32px -12px rgba(0, 0, 0, 0.06);
+  --shadow-pill: 0 1px 2px rgba(0, 0, 0, 0.03);
+}
+
+html,
+body {
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.frosted-header {
+  background-color: var(--bg-header);
+  -webkit-backdrop-filter: saturate(180%) blur(16px);
+  backdrop-filter: saturate(180%) blur(16px);
+}
+
+/* Tactile micro-interactions (explicit transition properties only) */
+.ui-link {
+  transition-property: color, opacity;
+  transition-duration: 160ms;
+  transition-timing-function: var(--ease-out);
+}
+
+.pressable {
+  transition-property: color, background-color, border-color, opacity, transform;
+  transition-duration: 160ms;
+  transition-timing-function: var(--ease-out);
+}
+
+.tool-card {
+  box-shadow: var(--shadow-card);
+  transition-property: transform, border-color, background-color;
+  transition-duration: 180ms;
+  transition-timing-function: var(--ease-out);
+}
+
+.tool-card-title {
+  transition-property: color;
+  transition-duration: 160ms;
+  transition-timing-function: var(--ease-out);
+}
+
+.tool-card-arrow {
+  transition-property: color, transform, opacity;
+  transition-duration: 180ms;
+  transition-timing-function: var(--ease-out);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pressable:active {
+    transform: scale(0.97);
+  }
+
+  .tool-card:active {
+    transform: scale(0.985);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nav-link:hover {
+    color: var(--text-primary);
+  }
+
+  .btn-dark:hover {
+    background-color: var(--btn-primary-hover);
+  }
+
+  .pill-inactive:hover {
+    background-color: var(--bg-surface);
+    border-color: var(--border-card-hover);
+    color: var(--text-primary);
+  }
+
+  .accent-link:hover {
+    color: var(--accent);
+  }
+
+  .tool-card:hover {
+    border-color: var(--border-card-hover);
+  }
+
+  .tool-card:hover .tool-card-title {
+    color: var(--accent);
+  }
+
+  .tool-card:hover .tool-card-arrow {
+    color: var(--accent);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .tool-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .tool-card:hover .tool-card-arrow {
+      transform: translate(1.5px, -1.5px);
+    }
+  }
+}
+
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+.skip-link:focus-visible {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 60;
+  border-radius: 9999px;
+  background-color: var(--btn-primary-bg);
+  color: var(--btn-primary-fg);
+  padding: 0.5rem 1rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}

@@ -1,0 +1,44 @@
+---
+import LiteLayout from "../layouts/LiteLayout.astro";
+import ToolCard from "../components/ToolCard.astro";
+import { liteTools } from "../data/tools";
+import { siteConfig } from "../site.config";
+import { withBase } from "../utils/paths";
+---
+
+<LiteLayout title={`${siteConfig.brand.name} — A quiet, fast directory starter`} activeNav="directory">
+  <section class="mx-auto max-w-[1080px] px-5 pt-16 pb-10 sm:px-6 sm:pt-20 sm:pb-12">
+    <h1 class="max-w-2xl text-[36px] font-semibold leading-[1.06] tracking-[-0.04em] text-[var(--text-primary)] sm:text-[48px] lg:text-[54px]">
+      {siteConfig.brand.headline}
+    </h1>
+    <p class="mt-4 max-w-[560px] text-[16.5px] leading-[1.55] tracking-[-0.01em] text-[var(--text-secondary)] sm:text-[18px]">
+      {siteConfig.brand.tagline}
+    </p>
+
+    <nav class="mt-8 flex flex-wrap items-center gap-2" aria-label="Categories">
+      <a
+        href={withBase("/")}
+        aria-current="page"
+        class="pressable inline-flex h-9 items-center rounded-full bg-[var(--btn-primary-bg)] px-4 text-[13.5px] font-medium text-[var(--btn-primary-fg)]"
+      >
+        All ({liteTools.length})
+      </a>
+      {siteConfig.categories.map((cat) => (
+        <a
+          href={withBase(`/category/${cat.slug}`)}
+          class="pressable pill-inactive inline-flex h-9 items-center rounded-full border border-[var(--border-hairline)] bg-white/90 px-4 text-[13.5px] font-medium text-[var(--text-secondary)] shadow-[var(--shadow-pill)]"
+        >
+          {cat.name}
+        </a>
+      ))}
+    </nav>
+  </section>
+
+  <section class="mx-auto max-w-[1080px] px-5 pb-4 sm:px-6" aria-label="Tools">
+    <div class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+      {liteTools.map((tool) => (
+        <ToolCard tool={tool} />
+      ))}
+    </div>
+  </section>
+</LiteLayout>

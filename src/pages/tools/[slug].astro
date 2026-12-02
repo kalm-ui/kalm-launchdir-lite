@@ -1,0 +1,132 @@
+---
+import { ArrowLeft, ArrowRight, ArrowUpRight, Check } from "lucide-astro";
+import LiteLayout from "../../layouts/LiteLayout.astro";
+import ToolMark from "../../components/ToolMark.astro";
+import { liteTools } from "../../data/tools";
+import { getCategoryName, siteConfig } from "../../site.config";
+import { withBase } from "../../utils/paths";
+
+export function getStaticPaths() {
+  return liteTools.map((tool) => ({
+    params: { slug: tool.slug },
+    props: { tool },
+  }));
+}
+
+const { tool } = Astro.props;
+const categoryName = getCategoryName(tool.category);
+---
+
+<LiteLayout title={`${tool.name} — ${siteConfig.brand.name}`} description={tool.description}>
+  <div class="mx-auto max-w-[760px] px-5 pt-10 pb-4 sm:px-6 sm:pt-14">
+    <a
+      href={withBase("/")}
+      class="ui-link nav-link inline-flex items-center gap-1.5 text-[13.5px] font-medium text-[var(--text-muted)]"
+    >
+      <ArrowLeft class="h-3.5 w-3.5" stroke-width="1.75" aria-hidden="true" />
+      <span>Directory</span>
+    </a>
+
+    <article class="mt-6 rounded-[24px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-7 shadow-[var(--shadow-card)] sm:p-10">
+      <div class="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
+        <div class="flex items-start gap-4">
+          <ToolMark icon={tool.icon} size="lg" />
+          <div class="min-w-0">
+            <h1 class="text-[28px] font-semibold leading-[1.12] tracking-[-0.03em] text-[var(--text-primary)] sm:text-[34px]">
+              {tool.name}
+            </h1>
+            <p class="mt-1.5 text-[15.5px] leading-[1.5] text-[var(--text-secondary)]">
+              {tool.tagline}
+            </p>
+          </div>
+        </div>
+
+        <a
+          href={tool.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="pressable btn-dark inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full bg-[var(--btn-primary-bg)] px-5 text-[13.5px] font-medium text-[var(--btn-primary-fg)]"
+        >
+          <span>Visit website</span>
+          <ArrowUpRight class="h-4 w-4" stroke-width="1.75" aria-hidden="true" />
+        </a>
+      </div>
+
+      <div class="mt-8 rounded-[16px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/80 px-5 py-4">
+        <dl class="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4">
+          <div>
+            <dt class="text-[12px] font-medium text-[var(--text-muted)]">Category</dt>
+            <dd class="mt-1 text-[13.5px] font-medium">
+              <a
+                href={withBase(`/category/${tool.category}`)}
+                class="ui-link accent-link text-[var(--accent-text)] underline decoration-black/15 underline-offset-4"
+              >
+                {categoryName}
+              </a>
+            </dd>
+          </div>
+          <div>
+            <dt class="text-[12px] font-medium text-[var(--text-muted)]">License</dt>
+            <dd class="mt-1 font-mono text-[13px] font-medium text-[var(--text-primary)]">
+              {tool.license}
+            </dd>
+          </div>
+          <div>
+            <dt class="text-[12px] font-medium text-[var(--text-muted)]">Pricing</dt>
+            <dd class="mt-1 text-[13.5px] font-medium text-[var(--text-primary)]">
+              {tool.pricing}
+            </dd>
+          </div>
+          <div>
+            <dt class="text-[12px] font-medium text-[var(--text-muted)]">Platforms</dt>
+            <dd class="mt-1 text-[13.5px] font-medium text-[var(--text-primary)]">
+              {tool.platforms}
+            </dd>
+          </div>
+        </dl>
+      </div>
+
+      <section class="mt-8">
+        <h2 class="text-[15px] font-semibold tracking-[-0.015em] text-[var(--text-primary)]">
+          Overview
+        </h2>
+        <p class="mt-3 text-[15.5px] leading-[1.68] text-[var(--text-secondary)]">
+          {tool.description}
+        </p>
+        <p class="mt-3 text-[15.5px] leading-[1.68] text-[var(--text-secondary)]">
+          {tool.overview}
+        </p>
+      </section>
+
+      <section class="mt-8 border-t border-[var(--border-hairline)] pt-7">
+        <h2 class="text-[15px] font-semibold tracking-[-0.015em] text-[var(--text-primary)]">
+          What it does
+        </h2>
+        <ul class="mt-4 space-y-3 text-[15px] leading-[1.55] text-[var(--text-secondary)]">
+          {tool.details.map((item) => (
+            <li class="flex items-start gap-3">
+              <span
+                class="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-black/[0.06] bg-[var(--bg-subtle)] text-[var(--text-primary)]"
+                aria-hidden="true"
+              >
+                <Check class="h-3 w-3" stroke-width="2.2" />
+              </span>
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </article>
+
+    <div class="mt-6 flex flex-wrap items-center justify-between gap-3 px-1 text-[13.5px] text-[var(--text-muted)]">
+      <span>Sample entry included with {siteConfig.brand.name}.</span>
+      <a
+        href={withBase(`/category/${tool.category}`)}
+        class="ui-link accent-link inline-flex items-center gap-1 font-medium text-[var(--accent-text)]"
+      >
+        <span>More in {categoryName}</span>
+        <ArrowRight class="h-3.5 w-3.5" stroke-width="1.75" aria-hidden="true" />
+      </a>
+    </div>
+  </div>
+</LiteLayout>

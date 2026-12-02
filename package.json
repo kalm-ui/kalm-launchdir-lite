@@ -1,0 +1,26 @@
+{
+  "name": "kalm-launchdir-lite",
+  "version": "1.0.0",
+  "private": false,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro check && astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^5.18.2",
+    "lucide-astro": "^0.556.0",
+    "tailwindcss": "^4.3.5"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "typescript": "^5.8.3"
+  },
+  "overrides": {
+    "sharp": "file:./vendor/noop-sharp"
+  },
+  "description": "Kalm LaunchDir Lite — Zero-JS Astro 5 Directory Starter (MIT)"
+}

@@ -1,0 +1,7 @@
+{
+  "name": "sharp",
+  "version": "0.34.5",
+  "description": "Local MIT passthrough stub for static SVG-only Astro templates (disables LGPL libvips download)",
+  "license": "MIT",
+  "main": "index.js"
+}
