@@ -1,0 +1,214 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { FINISH_OPTIONS, MOUNT_OPTIONS, SITE } from "../data/site";
+import { withBase } from "../utils/paths";
+---
+
+<BaseLayout
+  title={`Editions & Mounts — ${SITE.brand}`}
+  description="Configure anodized aluminum finish and architectural mounting hardware for the Arclight Task AT-01."
+  activePath="/editions"
+>
+  <main class="mx-auto max-w-[1360px] px-5 sm:px-8">
+    <section class="border-b mono-rule pt-12 pb-12 sm:pt-16">
+      <p class="font-mono text-xs uppercase tracking-[0.14em] text-[var(--accent-ink)]">
+        EDITIONS / STUDIO PRODUCTION
+      </p>
+      <div class="mt-4 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end">
+        <div class="min-w-0 lg:col-span-8">
+          <h1 class="font-display text-4xl font-semibold leading-[1.05] tracking-[-0.03em] text-[var(--ink)] sm:text-5xl">
+            Three architectural coatings. Three mounting systems.
+          </h1>
+        </div>
+        <div class="min-w-0 lg:col-span-4 lg:border-l mono-rule lg:pl-8">
+          <p class="text-sm leading-relaxed text-[var(--ink-secondary)]">
+            Assembled to order in Zurich and shipped in plastic-free molded pulp with a 10-year hardware warranty.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Editions Grid -->
+    <section class="border-b mono-rule py-14 sm:py-16">
+      <div class="grid grid-cols-1 gap-px border mono-rule bg-[var(--border)] lg:grid-cols-3">
+        {
+          FINISH_OPTIONS.map((fin) => (
+            <article class="flex min-w-0 flex-col justify-between bg-[var(--surface)] p-7 sm:p-8">
+              <div>
+                <div class="flex items-center justify-between">
+                  <span class="font-mono text-xs text-[var(--ink-muted)]">{fin.sku}</span>
+                  <span
+                    aria-hidden="true"
+                    class="inline-block h-6 w-12 border border-black/20"
+                    style={`background-color: ${fin.swatch};`}
+                  />
+                </div>
+                <h2 class="mt-5 font-display text-2xl font-semibold text-[var(--ink)]">
+                  {fin.name}
+                </h2>
+                <p class="mt-2 text-sm text-[var(--ink-secondary)]">{fin.anodizeNote}</p>
+              </div>
+
+              <div class="mt-8 flex items-baseline justify-between border-t mono-rule pt-5">
+                <span class="font-display text-3xl font-semibold tabular-nums text-[var(--ink)]">
+                  ${fin.price}
+                </span>
+                <button
+                  type="button"
+                  data-ed-finish={fin.id}
+                  aria-pressed={fin.id === FINISH_OPTIONS[0].id}
+                  data-ed-name={fin.name}
+                  data-ed-sku={fin.sku}
+                  data-ed-price={fin.price}
+                  class="al-ed-select font-mono text-xs uppercase tracking-wider text-[var(--accent-ink)] underline underline-offset-4"
+                >
+                  Select finish
+                </button>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </section>
+
+    <!-- Interactive Mount & Total Configurator -->
+    <section class="py-14 sm:py-16">
+      <div class="grid grid-cols-1 gap-8 lg:grid-cols-12">
+        <div class="min-w-0 lg:col-span-7">
+          <h2 class="font-display text-2xl font-semibold text-[var(--ink)]">
+            Select desk mounting hardware
+          </h2>
+          <div class="mt-5 space-y-3">
+            {
+              MOUNT_OPTIONS.map((mount, i) => (
+                <button
+                  type="button"
+                  data-mount-id={mount.id}
+                  data-mount-name={mount.name}
+                  data-mount-delta={mount.delta}
+                  aria-pressed={i === 0 ? "true" : "false"}
+                  class:list={[
+                    "al-mount-btn flex w-full items-center justify-between border p-5 text-left transition-colors",
+                    i === 0
+                      ? "border-[var(--ink)] bg-[var(--surface-muted)]"
+                      : "mono-rule bg-[var(--surface)] hover:border-[var(--ink)]",
+                  ]}
+                >
+                  <div>
+                    <p class="font-display text-base font-semibold text-[var(--ink)]">
+                      {mount.name}
+                    </p>
+                    <p class="mt-1 text-xs text-[var(--ink-secondary)]">{mount.note}</p>
+                  </div>
+                  <span class="font-mono text-xs tabular-nums text-[var(--ink)]">
+                    {mount.delta === 0 ? "Included" : `${mount.delta} USD`}
+                  </span>
+                </button>
+              ))
+            }
+          </div>
+        </div>
+
+        <div class="min-w-0 lg:col-span-5">
+          <div class="mono-card flex h-full flex-col justify-between p-7 sm:p-8">
+            <div>
+              <p class="font-mono text-xs uppercase tracking-wider text-[var(--accent-ink)]">
+                CONFIGURATION SUMMARY
+              </p>
+              <dl class="mt-5 space-y-3 border-y mono-rule py-5 text-sm">
+                <div class="flex justify-between gap-2">
+                  <dt class="text-[var(--ink-muted)]">Finish</dt>
+                  <dd id="al-sum-finish" class="font-medium text-[var(--ink)]">{FINISH_OPTIONS[0].name}</dd>
+                </div>
+                <div class="flex justify-between gap-2">
+                  <dt class="text-[var(--ink-muted)]">SKU</dt>
+                  <dd id="al-sum-sku" class="font-mono text-[var(--ink)]">{FINISH_OPTIONS[0].sku}</dd>
+                </div>
+                <div class="flex justify-between gap-2">
+                  <dt class="text-[var(--ink-muted)]">Mount</dt>
+                  <dd id="al-sum-mount" class="font-medium text-[var(--ink)]">{MOUNT_OPTIONS[0].name}</dd>
+                </div>
+                <div class="flex justify-between gap-2">
+                  <dt class="text-[var(--ink-muted)]">Dispatch window</dt>
+                  <dd class="font-mono text-xs text-[var(--ink)]">5–7 business days</dd>
+                </div>
+              </dl>
+
+              <div class="mt-5 flex items-baseline justify-between">
+                <span class="font-mono text-xs uppercase tracking-wider text-[var(--ink-muted)]">
+                  Total (incl. calibration)
+                </span>
+                <span
+                  id="al-sum-total"
+                  class="font-display text-3xl font-semibold tabular-nums text-[var(--ink)]"
+                >
+                  ${FINISH_OPTIONS[0].price + MOUNT_OPTIONS[0].delta}
+                </span>
+              </div>
+            </div>
+
+            <div class="mt-8 space-y-3">
+              <a href={withBase("/support")} class="btn-mono-primary w-full">
+                Warranty &amp; studio bulk orders
+              </a>
+              <a href={withBase("/#arclight-workbench")} class="btn-mono-secondary w-full">
+                Return to the light preview
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    import { FINISH_OPTIONS } from "../data/site";
+    const edBtns = Array.from(document.querySelectorAll<HTMLButtonElement>(".al-ed-select"));
+    const mountBtns = Array.from(document.querySelectorAll<HTMLButtonElement>(".al-mount-btn"));
+    const sumFinish = document.getElementById("al-sum-finish");
+    const sumSku = document.getElementById("al-sum-sku");
+    const sumMount = document.getElementById("al-sum-mount");
+    const sumTotal = document.getElementById("al-sum-total");
+
+    let basePrice = FINISH_OPTIONS[0].price;
+    let mountDelta = 0;
+    const query = new URLSearchParams(location.search);
+
+    function syncTotal() {
+      if (sumTotal) sumTotal.textContent = `$${basePrice + mountDelta}`;
+    }
+
+    function chooseFinish(btn: HTMLButtonElement) {
+      basePrice = Number(btn.dataset.edPrice ?? FINISH_OPTIONS[0].price);
+      if (sumFinish && btn.dataset.edName) sumFinish.textContent = btn.dataset.edName;
+      if (sumSku && btn.dataset.edSku) sumSku.textContent = btn.dataset.edSku;
+      edBtns.forEach(other => other.setAttribute("aria-pressed", String(other === btn)));
+      syncTotal();
+    }
+
+    function chooseMount(btn: HTMLButtonElement) {
+        mountDelta = Number(btn.dataset.mountDelta ?? 0);
+        if (sumMount && btn.dataset.mountName) sumMount.textContent = btn.dataset.mountName;
+        mountBtns.forEach((other) => {
+          const active = other === btn;
+          other.setAttribute("aria-pressed", String(active));
+          other.classList.toggle("border-[var(--ink)]", active);
+          other.classList.toggle("bg-[var(--surface-muted)]", active);
+          other.classList.toggle("mono-rule", !active);
+          other.classList.toggle("bg-[var(--surface)]", !active);
+        });
+        syncTotal();
+    }
+    edBtns.forEach(btn => btn.addEventListener("click", () => chooseFinish(btn)));
+    mountBtns.forEach(btn => btn.addEventListener("click", () => chooseMount(btn)));
+    const selectedFinish = edBtns.find(btn => btn.dataset.edFinish === query.get("finish"));
+    const selectedMount = mountBtns.find(btn => btn.dataset.mountId === query.get("mount"));
+    if (selectedFinish) chooseFinish(selectedFinish);
+    if (selectedMount) chooseMount(selectedMount);
+  </script>
+
+  <style>
+    .al-ed-select[aria-pressed="true"] { font-weight: 650; }
+    .al-ed-select[aria-pressed="true"]::after { content: " ✓"; }
+  </style>
+</BaseLayout>

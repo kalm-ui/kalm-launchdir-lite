@@ -1,0 +1,163 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { SITE, SPEC_TABLES } from "../data/site";
+import { withBase } from "../utils/paths";
+---
+
+<BaseLayout
+  title={`Technical Specifications — ${SITE.brand}`}
+  description="Complete photometric, electrical, and mechanical specifications for the Arclight Task AT-01 desk luminaire."
+  activePath="/specs"
+>
+  <main class="mx-auto max-w-[1360px] px-5 sm:px-8">
+    <section class="border-b mono-rule pt-12 pb-12 sm:pt-16">
+      <p class="font-mono text-xs uppercase tracking-[0.14em] text-[var(--accent-ink)]">
+        SPECIFICATIONS / AT-01 DATASHEET
+      </p>
+      <div class="mt-4 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end">
+        <div class="min-w-0 lg:col-span-8">
+          <h1 class="font-display text-4xl font-semibold leading-[1.05] tracking-[-0.03em] text-[var(--ink)] sm:text-5xl">
+            Photometric and mechanical tolerances.
+          </h1>
+        </div>
+        <div class="min-w-0 lg:col-span-4 lg:border-l mono-rule lg:pl-8">
+          <p class="text-sm leading-relaxed text-[var(--ink-secondary)]">
+            Tested per IES LM-79-19 and IEEE 1789-2015 under 25°C ambient studio conditions.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Head-Height Lux Readout -->
+    <section class="border-b mono-rule py-12">
+      <div class="mono-card flex flex-wrap items-center justify-between gap-6 p-6 sm:p-8">
+        <div>
+          <p class="font-mono text-xs uppercase tracking-wider text-[var(--accent-ink)]">
+            DESK PLANE PHOTOMETRY
+          </p>
+          <p class="mt-1 text-sm text-[var(--ink-secondary)]">
+            Select optical head elevation above the work surface:
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-6">
+          <div role="group" aria-label="Elevation height" class="inline-flex border mono-rule">
+            <button
+              type="button"
+              data-lux="1,780 lux"
+              data-spread="62 cm × 44 cm"
+              aria-pressed="false"
+              class="al-elev-btn px-3.5 py-2 font-mono text-xs text-[var(--ink)]"
+            >
+              40 CM
+            </button>
+            <button
+              type="button"
+              data-lux="1,450 lux"
+              data-spread="76 cm × 52 cm"
+              aria-pressed="true"
+              class="al-elev-btn border-x mono-rule bg-[var(--ink)] px-3.5 py-2 font-mono text-xs text-[var(--bg)]"
+            >
+              45 CM
+            </button>
+            <button
+              type="button"
+              data-lux="1,060 lux"
+              data-spread="94 cm × 66 cm"
+              aria-pressed="false"
+              class="al-elev-btn px-3.5 py-2 font-mono text-xs text-[var(--ink)]"
+            >
+              55 CM
+            </button>
+          </div>
+
+          <div class="flex gap-6 font-mono text-xs">
+            <div>
+              <span class="block text-[var(--ink-muted)]">CENTER LUX</span>
+              <span id="al-elev-lux" class="mt-0.5 block text-base font-semibold tabular-nums text-[var(--ink)]">
+                1,450 lux
+              </span>
+            </div>
+            <div>
+              <span class="block text-[var(--ink-muted)]">EVEN POOL</span>
+              <span id="al-elev-spread" class="mt-0.5 block text-base font-semibold tabular-nums text-[var(--accent-ink)]">
+                76 cm × 52 cm
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Optical & Mechanical Tables -->
+    <section class="py-14 sm:py-16">
+      <div class="grid grid-cols-1 gap-10 lg:grid-cols-2">
+        <div class="min-w-0">
+          <h2 class="font-display text-2xl font-semibold text-[var(--ink)]">
+            01 / Optical performance
+          </h2>
+          <dl class="mt-5 divide-y mono-rule border mono-rule bg-[var(--surface)]">
+            {
+              SPEC_TABLES.optical.map((row) => (
+                <div class="grid grid-cols-1 gap-1 px-5 py-4 sm:grid-cols-12">
+                  <dt class="font-mono text-xs text-[var(--ink-muted)] sm:col-span-5">
+                    {row.key}
+                  </dt>
+                  <dd class="font-mono text-xs font-medium text-[var(--ink)] sm:col-span-7 sm:text-right">
+                    {row.value}
+                  </dd>
+                </div>
+              ))
+            }
+          </dl>
+        </div>
+
+        <div class="min-w-0">
+          <h2 class="font-display text-2xl font-semibold text-[var(--ink)]">
+            02 / Mechanical &amp; electrical
+          </h2>
+          <dl class="mt-5 divide-y mono-rule border mono-rule bg-[var(--surface)]">
+            {
+              SPEC_TABLES.mechanical.map((row) => (
+                <div class="grid grid-cols-1 gap-1 px-5 py-4 sm:grid-cols-12">
+                  <dt class="font-mono text-xs text-[var(--ink-muted)] sm:col-span-5">
+                    {row.key}
+                  </dt>
+                  <dd class="font-mono text-xs font-medium text-[var(--ink)] sm:col-span-7 sm:text-right">
+                    {row.value}
+                  </dd>
+                </div>
+              ))
+            }
+          </dl>
+        </div>
+      </div>
+
+      <div class="mt-10 flex justify-end">
+        <a href={withBase("/editions")} class="btn-mono-primary">
+          Configure finish &amp; mount
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const elevBtns = Array.from(document.querySelectorAll<HTMLButtonElement>(".al-elev-btn"));
+    const luxEl = document.getElementById("al-elev-lux");
+    const spreadEl = document.getElementById("al-elev-spread");
+
+    elevBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        elevBtns.forEach((other) => {
+          const active = other === btn;
+          other.setAttribute("aria-pressed", String(active));
+          other.classList.toggle("bg-[var(--ink)]", active);
+          other.classList.toggle("text-[var(--bg)]", active);
+          other.classList.toggle("text-[var(--ink)]", !active);
+        });
+        if (luxEl && btn.dataset.lux) luxEl.textContent = btn.dataset.lux;
+        if (spreadEl && btn.dataset.spread) spreadEl.textContent = btn.dataset.spread;
+      });
+    });
+  </script>
+</BaseLayout>

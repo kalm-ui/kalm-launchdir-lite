@@ -1,0 +1,3 @@
+Kalm UI — Kit 126 (Arclight Task) Visual & Font Asset Provenance
+- public/media/hero.webp & hero-800.webp: 100% self-authored bespoke editorial photography generated for Kalm UI.
+- public/fonts/*.woff2: Self-hosted Plus Jakarta Sans, Inter, and JetBrains Mono under SIL Open Font License 1.1.

@@ -1,44 +1,108 @@
 ---
-import LiteLayout from "../layouts/LiteLayout.astro";
-import ToolCard from "../components/ToolCard.astro";
-import { liteTools } from "../data/tools";
-import { siteConfig } from "../site.config";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import LampWorkbench from "../components/LampWorkbench.astro";
+import { ENGINEERING_MODULES, FINISH_OPTIONS, FLUSH_SPECS, MOUNT_OPTIONS, SITE, SPEC_TABLES } from "../data/site";
 import { withBase } from "../utils/paths";
+const first = FINISH_OPTIONS[0];
 ---
+<BaseLayout title={`${SITE.brand} — Adjustable architectural desk lamp`} activePath="/">
+  <main class="arclight-home">
+    <section class="arclight-intro" aria-labelledby="arclight-title">
+      <h1 id="arclight-title">Light for the work at hand.</h1>
+      <p>Find the right light before choosing a finish and mount for Arclight Task.</p>
+      <LampWorkbench />
+    </section>
+    <section class="arclight-material" aria-labelledby="arclight-material-title">
+      <figure>
+        <img src={withBase("/media/hero.webp")} srcset={`${withBase("/media/hero-800.webp")} 800w, ${withBase("/media/hero.webp")} 1600w`}
+          sizes="(max-width: 800px) 100vw, 50vw" width="1600" height="900" alt="Detail of machined Arclight joints and rotary control" loading="lazy" />
+      </figure>
+      <div>
+        <h2 id="arclight-material-title">Balanced through every reach.</h2>
+        <p>{ENGINEERING_MODULES[0].detail}</p>
+        <a class="arclight-link" href={withBase("/engineering")}>Explore the engineering <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+    <section class="arclight-specs" aria-labelledby="arclight-specs-title">
+      <div>
+        <h2 id="arclight-specs-title">Optics and reach.</h2>
+        <a class="arclight-link" href={withBase("/specs")}>View all specifications <span aria-hidden="true">↗</span></a>
+      </div>
+      <dl>
+        {FLUSH_SPECS.map(({label,value}) => <div><dt>{label}</dt><dd>{value}</dd></div>)}
+        {[SPEC_TABLES.mechanical[1],SPEC_TABLES.mechanical[3]].map(({key,value}) => <div><dt>{key}</dt><dd>{value}</dd></div>)}
+      </dl>
+    </section>
+    <section class="arclight-configure" aria-labelledby="arclight-config-title">
+      <h2 id="arclight-config-title">Configure your Arclight.</h2>
+      <form id="arclight-config" action={withBase("/editions")}>
+        <label>Finish
+          <select name="finish">
+            {FINISH_OPTIONS.map(option=><option value={option.id} data-price={option.price} data-sku={option.sku}>{option.name}</option>)}
+          </select>
+        </label>
+        <label>Mount
+          <select name="mount">
+            {MOUNT_OPTIONS.map(mount=><option value={mount.id} data-delta={mount.delta}>{mount.name}</option>)}
+          </select>
+        </label>
+        <div class="arclight-config-summary" aria-live="polite">
+          <strong data-arclight-total>${first.price}</strong>
+          <span data-arclight-sku>{first.sku}</span>
+        </div>
+        <button type="submit">Review in Editions</button>
+      </form>
+    </section>
+  </main>
+</BaseLayout>
 
-<LiteLayout title={`${siteConfig.brand.name} — A quiet, fast directory starter`} activeNav="directory">
-  <section class="mx-auto max-w-[1080px] px-5 pt-16 pb-10 sm:px-6 sm:pt-20 sm:pb-12">
-    <h1 class="max-w-2xl text-[36px] font-semibold leading-[1.06] tracking-[-0.04em] text-[var(--text-primary)] sm:text-[48px] lg:text-[54px]">
-      {siteConfig.brand.headline}
-    </h1>
-    <p class="mt-4 max-w-[560px] text-[16.5px] leading-[1.55] tracking-[-0.01em] text-[var(--text-secondary)] sm:text-[18px]">
-      {siteConfig.brand.tagline}
-    </p>
+<script>
+  const config=document.querySelector<HTMLFormElement>("#arclight-config");
+  if(config) {
+    const finish=config.querySelector<HTMLSelectElement>('select[name="finish"]');
+    const mount=config.querySelector<HTMLSelectElement>('select[name="mount"]');
+    const total=config.querySelector<HTMLElement>("[data-arclight-total]");
+    const sku=config.querySelector<HTMLElement>("[data-arclight-sku]");
+    const display=new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:0});
+    const update=()=>{
+      if(!finish||!mount||!total||!sku) return;
+      const selected=finish.selectedOptions[0];
+      total.textContent=display.format(Number(selected.dataset.price)+Number(mount.selectedOptions[0].dataset.delta));
+      sku.textContent=selected.dataset.sku??"";
+    };
+    config.addEventListener("change",update);
+    window.addEventListener("pageshow",update);
+    update();
+  }
+</script>
 
-    <nav class="mt-8 flex flex-wrap items-center gap-2" aria-label="Categories">
-      <a
-        href={withBase("/")}
-        aria-current="page"
-        class="pressable inline-flex h-9 items-center rounded-full bg-[var(--btn-primary-bg)] px-4 text-[13.5px] font-medium text-[var(--btn-primary-fg)]"
-      >
-        All ({liteTools.length})
-      </a>
-      {siteConfig.categories.map((cat) => (
-        <a
-          href={withBase(`/category/${cat.slug}`)}
-          class="pressable pill-inactive inline-flex h-9 items-center rounded-full border border-[var(--border-hairline)] bg-white/90 px-4 text-[13.5px] font-medium text-[var(--text-secondary)] shadow-[var(--shadow-pill)]"
-        >
-          {cat.name}
-        </a>
-      ))}
-    </nav>
-  </section>
-
-  <section class="mx-auto max-w-[1080px] px-5 pb-4 sm:px-6" aria-label="Tools">
-    <div class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-      {liteTools.map((tool) => (
-        <ToolCard tool={tool} />
-      ))}
-    </div>
-  </section>
-</LiteLayout>
+<style>
+  .arclight-home { max-width:1360px; padding:0 clamp(20px,3vw,42px); margin-inline:auto; }
+  .arclight-intro { padding-top:clamp(30px,4.5vw,64px); }
+  h1 { margin:0; font-size:clamp(3.5rem,5vw,4.25rem); font-weight:600; letter-spacing:-.04em; line-height:1.02; }
+  .arclight-intro > p { margin:.8rem 0 1.6rem; color:var(--ink-secondary); font-size:1.05rem; line-height:1.5; }
+  h2 { font-size:clamp(2rem,3.5vw,3.25rem); font-weight:600; letter-spacing:-.04em; line-height:1.09; }
+  .arclight-material,.arclight-specs { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); align-items:center; gap:clamp(24px,6vw,88px); padding-block:clamp(50px,8vw,105px); }
+  .arclight-material img { display:block; width:100%; height:auto; border-radius:6px; }
+  .arclight-material p { margin:1rem 0 0; color:var(--ink-secondary); max-width:48ch; line-height:1.65; }
+  .arclight-link { display:inline-flex; align-items:center; gap:8px; min-height:44px; margin-top:12px; text-decoration:underline; text-underline-offset:3px; color:var(--accent-ink); }
+  .arclight-specs { border-block:1px solid var(--border); align-items:start; }
+  .arclight-specs dl > div { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); gap:12px; border-top:1px solid var(--border); padding:12px 0; }
+  .arclight-specs dl > div:last-child { border-bottom:1px solid var(--border); }
+  .arclight-specs dt { color:var(--ink-secondary); }
+  .arclight-specs dd { font-variant-numeric:tabular-nums; font-weight:550; }
+  .arclight-configure { padding-top:clamp(45px,7vw,88px); }
+  #arclight-config { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto auto; gap:16px; align-items:end; margin-top:25px; }
+  #arclight-config label { display:grid; gap:6px; color:var(--ink-secondary); font-size:.9rem; min-width:0; }
+  select { width:100%; min-height:47px; padding:7px 10px; border:1px solid var(--border); border-radius:4px; background:var(--surface); color:var(--ink); }
+  .arclight-config-summary { display:grid; align-content:center; min-height:47px; padding-inline:8px; }
+  .arclight-config-summary span { color:var(--ink-secondary); font: .73rem "JetBrains Mono", monospace; }
+  #arclight-config button { min-height:47px; background:var(--accent); color:#fff; border-radius:4px; padding:8px 16px; font-weight:600; cursor:pointer; }
+  @media(max-width:800px) {
+    h1 { font-size:clamp(2.4rem,10.5vw,2.75rem); max-width:15ch; }
+    .arclight-intro > p { font-size:1rem; margin-bottom:1.2rem; }
+    .arclight-material,.arclight-specs { grid-template-columns:minmax(0,1fr); }
+    #arclight-config { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+    #arclight-config label { grid-column:1/-1; }
+  }
+</style>

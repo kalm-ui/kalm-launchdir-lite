@@ -1,0 +1,76 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { ENGINEERING_MODULES, SITE } from "../data/site";
+import { withBase } from "../utils/paths";
+---
+
+<BaseLayout
+  title={`Engineering — ${SITE.brand}`}
+  description="6061-T6 machined linkages, violet-pumped CRI-98.4 LED emitters, brass rotary encoder, and passive thermal architecture."
+  activePath="/engineering"
+>
+  <main class="mx-auto max-w-[1360px] px-5 sm:px-8">
+    <section class="border-b mono-rule pt-12 pb-12 sm:pt-16">
+      <p class="font-mono text-xs uppercase tracking-[0.14em] text-[var(--accent-ink)]">
+        ENGINEERING / AT-01 MECHANICS
+      </p>
+      <div class="mt-4 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end">
+        <div class="min-w-0 lg:col-span-8">
+          <h1 class="font-display text-4xl font-semibold leading-[1.05] tracking-[-0.03em] text-[var(--ink)] sm:text-5xl">
+            Zero-drift counterweight kinematics and passive optics.
+          </h1>
+        </div>
+        <div class="min-w-0 lg:col-span-4 lg:border-l mono-rule lg:pl-8">
+          <p class="text-sm leading-relaxed text-[var(--ink-secondary)]">
+            Every fastener is standard metric stainless steel; every electronic sub-assembly swaps in under five minutes.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="border-b mono-rule py-14 sm:py-16">
+      <div class="grid grid-cols-1 gap-px border mono-rule bg-[var(--border)] md:grid-cols-2">
+        {
+          ENGINEERING_MODULES.map((mod) => (
+            <article class="min-w-0 bg-[var(--surface)] p-7 sm:p-9">
+              <div class="flex items-center justify-between font-mono text-xs">
+                <span class="text-[var(--accent-ink)]">{mod.code}</span>
+                <span class="text-[var(--ink-muted)]">{mod.spec}</span>
+              </div>
+              <h2 class="mt-4 font-display text-2xl font-semibold text-[var(--ink)]">
+                {mod.title}
+              </h2>
+              <p class="mt-3 text-sm leading-relaxed text-[var(--ink-secondary)]">
+                {mod.detail}
+              </p>
+            </article>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="py-14">
+      <div class="mono-card grid grid-cols-1 gap-8 p-7 sm:p-9 lg:grid-cols-12 lg:items-center">
+        <div class="min-w-0 lg:col-span-8">
+          <p class="font-mono text-xs uppercase tracking-wider text-[var(--accent-ink)]">
+            THERMAL &amp; SPECTRAL VERIFICATION
+          </p>
+          <h2 class="mt-2 font-display text-2xl font-semibold text-[var(--ink)]">
+            Individually calibrated on an integrating sphere before dispatch.
+          </h2>
+          <p class="mt-2 text-sm text-[var(--ink-secondary)]">
+            Each AT-01 ships with a serialized spectral certificate confirming Duv &lt; 0.0015 and R9 &gt; 95 across its full dimming range.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-3 lg:col-span-4 lg:justify-end">
+          <a href={withBase("/specs")} class="btn-mono-primary">
+            Read datasheet
+          </a>
+          <a href={withBase("/editions")} class="btn-mono-secondary">
+            View editions
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+</BaseLayout>

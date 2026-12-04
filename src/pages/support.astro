@@ -1,0 +1,111 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { SITE, SPARE_PARTS } from "../data/site";
+---
+
+<BaseLayout
+  title={`Support & Repairability — ${SITE.brand}`}
+  description="10-year hardware warranty, user-replaceable CRI-98 LED cartridges, spare parts ledger, and tension calibration guide."
+  activePath="/support"
+>
+  <main class="mx-auto max-w-[1360px] px-5 sm:px-8">
+    <section class="border-b mono-rule pt-12 pb-12 sm:pt-16">
+      <p class="font-mono text-xs uppercase tracking-[0.14em] text-[var(--accent-ink)]">
+        SUPPORT / RIGHT TO REPAIR
+      </p>
+      <div class="mt-4 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end">
+        <div class="min-w-0 lg:col-span-8">
+          <h1 class="font-display text-4xl font-semibold leading-[1.05] tracking-[-0.03em] text-[var(--ink)] sm:text-5xl">
+            Built to be serviced, never discarded.
+          </h1>
+        </div>
+        <div class="min-w-0 lg:col-span-4 lg:border-l mono-rule lg:pl-8">
+          <p class="text-sm leading-relaxed text-[var(--ink-secondary)]">
+            Every AT-01 luminaire carries a 10-year mechanical warranty and stocked replacement components through 2036.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Spare Parts Ledger -->
+    <section class="border-b mono-rule py-14 sm:py-16">
+      <h2 class="font-display text-2xl font-semibold text-[var(--ink)]">
+        Modular spare parts catalog
+      </h2>
+      <p class="mt-1 text-sm text-[var(--ink-muted)]">
+        No glued enclosures or proprietary security screws.
+      </p>
+
+      <div class="mt-6 overflow-x-auto">
+        <table class="w-full min-w-[600px] border-collapse border mono-rule bg-[var(--surface)] text-left text-sm">
+          <thead>
+            <tr class="border-b mono-rule bg-[var(--surface-muted)] font-mono text-xs uppercase tracking-wider text-[var(--ink-muted)]">
+              <th class="px-4 py-3.5 font-medium">Part SKU</th>
+              <th class="px-4 py-3.5 font-medium">Component</th>
+              <th class="px-4 py-3.5 font-medium">Required Tool</th>
+              <th class="px-4 py-3.5 font-medium">Availability</th>
+              <th class="px-4 py-3.5 text-right font-medium">Price</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              SPARE_PARTS.map((item) => (
+                <tr class="border-b mono-rule last:border-b-0">
+                  <td class="px-4 py-4 font-mono text-xs font-medium text-[var(--accent-ink)]">
+                    {item.sku}
+                  </td>
+                  <td class="px-4 py-4 text-[var(--ink)]">{item.part}</td>
+                  <td class="px-4 py-4 font-mono text-xs text-[var(--ink-secondary)]">
+                    {item.tool}
+                  </td>
+                  <td class="px-4 py-4 font-mono text-xs text-[var(--ink-muted)]">{item.stock}</td>
+                  <td class="px-4 py-4 text-right font-mono text-xs font-medium tabular-nums text-[var(--ink)]">
+                    {item.price}
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Maintenance Notes -->
+    <section class="py-14 sm:py-16">
+      <div class="grid grid-cols-1 gap-8 lg:grid-cols-12">
+        <div class="min-w-0 lg:col-span-4">
+          <h2 class="font-display text-2xl font-semibold text-[var(--ink)]">
+            Workshop service &amp; calibration
+          </h2>
+        </div>
+
+        <div class="min-w-0 divide-y mono-rule border-y lg:col-span-8">
+          <div class="py-5">
+            <h3 class="font-display text-base font-semibold text-[var(--ink)]">
+              How do I adjust arm tension after years of heavy repositioning?
+            </h3>
+            <p class="mt-2 text-sm text-[var(--ink-secondary)]">
+              Insert the included 3 mm hex key into the recessed elbow pivot and turn clockwise in quarter-turn increments until the optical head holds level with feather-light resistance.
+            </p>
+          </div>
+          <div class="py-5">
+            <h3 class="font-display text-base font-semibold text-[var(--ink)]">
+              Can architecture studios order custom RAL powder-coat batches?
+            </h3>
+            <p class="mt-2 text-sm text-[var(--ink-secondary)]">
+              Yes. Orders of 12 or more luminaires qualify for bespoke architectural anodizing or matte RAL finishes with 4-week Zurich workshop turnaround.
+            </p>
+          </div>
+          <div class="py-5">
+            <h3 class="font-display text-base font-semibold text-[var(--ink)]">
+              What voltage regions does the power supply support?
+            </h3>
+            <p class="mt-2 text-sm text-[var(--ink-secondary)]">
+              Every AT-01 ships with a universal 100–240V 50/60Hz medical-grade 24V DC adapter paired with interchangeable Type A, C, G, and J mains plugs.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</BaseLayout>

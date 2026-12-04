@@ -1,0 +1,218 @@
+---
+import { FINISH_OPTIONS, LIGHT_RANGE } from "../data/site";
+import { withBase } from "../utils/paths";
+const first = FINISH_OPTIONS[0];
+---
+<arclight-workbench id="arclight-workbench" data-state="photo">
+  <div class="work-stage">
+    <div class="work-canvas">
+      <img data-lamp-photo src={withBase("/media/hero.webp")}
+        srcset={`${withBase("/media/hero-800.webp")} 800w, ${withBase("/media/hero.webp")} 1600w`}
+        sizes="(max-width: 800px) 100vw, 70vw" width="1600" height="900"
+        alt="Close-up photograph of the Arclight aluminum hinge and finish" fetchpriority="high" />
+      <canvas data-lamp-canvas aria-label="Interactive three-dimensional Arclight desk lamp" aria-describedby="arclight-view-help" tabindex="-1" aria-hidden="true"></canvas>
+    </div>
+    <p data-lamp-status hidden role="status">3D is unavailable. Showing the product photograph.</p>
+  </div>
+  <section class="work-controls" aria-labelledby="arclight-light-title">
+    <h2 id="arclight-light-title">Set the light</h2>
+    <p class="state-note">Preview the lamp and its light on the work surface.</p>
+    <fieldset data-lamp-light disabled>
+      <label>
+        <span>Color temperature <output data-lamp-kelvin-value>{LIGHT_RANGE.initial} K</output></span>
+        <input data-lamp-kelvin type="range" min={LIGHT_RANGE.min} max={LIGHT_RANGE.max} step="100" value={LIGHT_RANGE.initial} />
+      </label>
+      <div class="range-labels"><span>Warm</span><span>Cool</span></div>
+      <label>
+        <span>Brightness <output data-lamp-brightness-value>{LIGHT_RANGE.brightness}%</output></span>
+        <input data-lamp-brightness type="range" min="0" max="100" step="1" value={LIGHT_RANGE.brightness} />
+      </label>
+    </fieldset>
+    <fieldset class="work-finishes">
+      <legend>Finish</legend>
+      {FINISH_OPTIONS.map((finish) => (
+        <label>
+          <input type="radio" name="arclight-preview-finish" value={finish.id} data-lamp-finish={finish.swatch} checked={finish.id === first.id} />
+          <span class="work-swatch" style={`--swatch:${finish.swatch}`} aria-hidden="true"></span>{finish.name}
+        </label>
+      ))}
+    </fieldset>
+    <button type="button" data-lamp-reset hidden>Reset view</button>
+    <p id="arclight-view-help" hidden>Drag to rotate or use arrow keys. Home resets the view.</p>
+    <p class="work-caption">Light and materials are visual estimates.</p>
+  </section>
+</arclight-workbench>
+
+<script>
+  import type { mountLamp } from "../scripts/lamp-viewer";
+  class ArclightWorkbench extends HTMLElement {
+    private cleanup?: () => void;
+    connectedCallback() {
+      if(this.cleanup) return;
+      const canvas=this.querySelector<HTMLCanvasElement>("[data-lamp-canvas]");
+      const controls=this.querySelector<HTMLFieldSetElement>("[data-lamp-light]");
+      const slider=this.querySelector<HTMLInputElement>("[data-lamp-kelvin]");
+      const level=this.querySelector<HTMLInputElement>("[data-lamp-brightness]");
+      const reset=this.querySelector<HTMLButtonElement>("[data-lamp-reset]");
+      const help=this.querySelector<HTMLElement>("#arclight-view-help");
+      const status=this.querySelector<HTMLElement>("[data-lamp-status]");
+      const temperature=this.querySelector<HTMLOutputElement>("[data-lamp-kelvin-value]");
+      const brightness=this.querySelector<HTMLOutputElement>("[data-lamp-brightness-value]");
+      const config=document.querySelector<HTMLFormElement>("#arclight-config");
+      const configFinish=config?.querySelector<HTMLSelectElement>('select[name="finish"]');
+      const finishes=Array.from(this.querySelectorAll<HTMLInputElement>("[data-lamp-finish]"));
+      if(!canvas||!controls||!slider||!level||!reset||!help||!status||!temperature||!brightness||!config||!configFinish) return;
+      const events=new AbortController();
+      const {signal}=events;
+      let viewer:ReturnType<typeof mountLamp>|undefined;
+      let visible=false, loading=false, stopped=false;
+      let pointer:{id:number;x:number;y:number;touch:boolean;locked:boolean}|undefined;
+
+      const sync=()=>{
+        temperature.value=`${slider.value} K`;
+        brightness.value=`${level.value}%`;
+        viewer?.set({kelvin:slider.valueAsNumber,strength:level.valueAsNumber,
+          finish:finishes.find(input=>input.checked)?.dataset.lampFinish??"#3f6212",
+          dark:document.documentElement.dataset.theme==="dark"});
+      };
+      const syncFinish=()=>{
+        const chosen=finishes.find(input=>input.value===configFinish.value);
+        if(chosen) chosen.checked=true;
+        sync();
+      };
+      const activity=()=>viewer?.active(visible&&!document.hidden&&!stopped);
+      const fallback=()=>{
+        stopped=true;
+        viewer?.dispose();
+        viewer=undefined;
+        this.dataset.state="fallback";
+        if(document.activeElement===canvas||controls.contains(document.activeElement)||document.activeElement===reset) {
+          finishes.find(input=>input.checked)?.focus();
+        }
+        controls.disabled=true;
+        reset.hidden=help.hidden=true;
+        status.hidden=false;
+        canvas.tabIndex=-1;
+        canvas.setAttribute("aria-hidden","true");
+      };
+      const start=async()=>{
+        if(loading||viewer||stopped||document.hidden) return;
+        loading=true;
+        try {
+          const {mountLamp}=await import("../scripts/lamp-viewer");
+          if(signal.aborted||stopped) return;
+          viewer=mountLamp(canvas,()=>{
+            this.dataset.state="ready";
+            controls.disabled=false;
+            reset.hidden=help.hidden=false;
+            canvas.tabIndex=0;
+            canvas.removeAttribute("aria-hidden");
+          },fallback);
+          syncFinish();
+          activity();
+        } catch {fallback();}
+        finally {loading=false;}
+      };
+      const observer=new IntersectionObserver(([entry])=>{
+        visible=entry.isIntersecting;
+        if(visible) void start();
+        activity();
+      });
+      observer.observe(canvas);
+      const resizer=new ResizeObserver(()=>viewer?.resize());
+      resizer.observe(canvas);
+      const theme=new MutationObserver(sync);
+      theme.observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+      document.addEventListener("visibilitychange",()=>{if(visible) void start();activity();},{signal});
+      window.addEventListener("pagehide",()=>viewer?.active(false),{signal});
+      window.addEventListener("pageshow",()=>{syncFinish();activity();},{signal});
+      canvas.addEventListener("webglcontextlost",fallback,{signal});
+      slider.addEventListener("input",sync,{signal});
+      level.addEventListener("input",sync,{signal});
+      configFinish.addEventListener("change",syncFinish,{signal});
+      for(const input of finishes) input.addEventListener("change",()=>{
+        configFinish.value=input.value;
+        configFinish.dispatchEvent(new Event("change",{bubbles:true}));
+      },{signal});
+      reset.addEventListener("click",()=>viewer?.reset(),{signal});
+      canvas.addEventListener("pointerdown",event=>{
+        if(!viewer||!event.isPrimary||event.button!==0||this.dataset.state!=="ready") return;
+        pointer={id:event.pointerId,x:event.clientX,y:event.clientY,touch:event.pointerType==="touch",locked:false};
+      },{signal});
+      canvas.addEventListener("pointermove",event=>{
+        if(!pointer||pointer.id!==event.pointerId) return;
+        const dx=event.clientX-pointer.x,dy=event.clientY-pointer.y;
+        if(!pointer.locked) {
+          if(Math.max(Math.abs(dx),Math.abs(dy))<5) return;
+          if(pointer.touch&&Math.abs(dy)>Math.abs(dx)) {pointer=undefined;return;}
+          canvas.setPointerCapture(event.pointerId);
+          pointer.locked=true;
+        }
+        viewer?.turn(-dx*.012,pointer.touch?0:dy*.008);
+        pointer.x=event.clientX;
+        pointer.y=event.clientY;
+      },{signal});
+      for(const event of ["pointerup","pointercancel","lostpointercapture","pointerleave"]) {
+        canvas.addEventListener(event,()=>{if(event!=="pointerleave"||!pointer?.locked) pointer=undefined;},{signal});
+      }
+      canvas.addEventListener("keydown",event=>{
+        const steps:Record<string,[number,number]>={ArrowLeft:[.17,0],ArrowRight:[-.17,0],ArrowUp:[0,.12],ArrowDown:[0,-.12]};
+        if(event.key==="Home") {event.preventDefault();viewer?.reset();}
+        else if(Object.hasOwn(steps,event.key)) {event.preventDefault();viewer?.turn(...steps[event.key]);}
+      },{signal});
+      this.cleanup=()=>{
+        stopped=true;
+        events.abort();
+        observer.disconnect();
+        resizer.disconnect();
+        theme.disconnect();
+        viewer?.dispose();
+        this.dataset.state="photo";
+        controls.disabled=true;
+        reset.hidden=help.hidden=status.hidden=true;
+        canvas.tabIndex=-1;
+        canvas.setAttribute("aria-hidden","true");
+      };
+      syncFinish();
+    }
+    disconnectedCallback() {this.cleanup?.();this.cleanup=undefined;}
+  }
+  if(!customElements.get("arclight-workbench")) customElements.define("arclight-workbench",ArclightWorkbench);
+</script>
+
+<style>
+  arclight-workbench { display:grid; grid-template-columns:minmax(0,7fr) minmax(260px,3fr); border:1px solid var(--border); border-radius:8px; overflow:hidden; background:var(--surface); }
+  .work-stage { position:relative; display:grid; min-width:0; min-height:462px; background:var(--surface-muted); }
+  .work-canvas { position:relative; width:100%; min-width:0; }
+  .work-canvas :is(img,canvas) { position:absolute; inset:0; width:100%; height:100%; }
+  img { object-fit:cover; object-position:center; }
+  canvas { visibility:hidden; touch-action:pan-y pinch-zoom; cursor:grab; }
+  canvas:active { cursor:grabbing; }
+  canvas:focus-visible { outline-offset:-4px; }
+  [data-state="ready"] canvas { visibility:visible; }
+  [data-state="ready"] img { visibility:hidden; }
+  [data-lamp-status] { position:absolute; bottom:0; inline-size:100%; padding:.7rem 1rem; background:var(--surface); color:var(--ink); font-size:.84rem; }
+  .work-controls { padding:clamp(20px,2.4vw,35px); color:var(--ink); }
+  h2 { font-size:1.65rem; font-weight:600; }
+  .state-note { margin:.35rem 0 1.2rem; color:var(--ink-secondary); font-size:.9rem; }
+  fieldset { min-width:0; }
+  fieldset:disabled { opacity:.6; }
+  [data-lamp-light] label { display:grid; gap:5px; font-size:.92rem; font-weight:600; }
+  [data-lamp-light] label span,.range-labels { display:flex; justify-content:space-between; gap:10px; }
+  output { font-variant-numeric:tabular-nums; color:var(--accent-ink); }
+  [type="range"] { width:100%; min-height:27px; accent-color:var(--accent-ink); }
+  .range-labels { font-size:.75rem; color:var(--ink-muted); margin-bottom:13px; }
+  .work-finishes { margin-top:15px; border-top:1px solid var(--border); padding-top:9px; font-size:.86rem; }
+  legend { font-size:.93rem; font-weight:650; padding-right:6px; }
+  .work-finishes label { display:flex; align-items:center; min-height:33px; gap:7px; cursor:pointer; }
+  .work-finishes input { accent-color:var(--accent-ink); }
+  .work-swatch { width:14px; height:14px; border-radius:50%; background:var(--swatch); border:1px solid var(--border-strong); }
+  [data-lamp-reset] { margin-top:13px; padding:4px 11px; min-height:36px; border:1px solid var(--border); border-radius:4px; font-size:.8rem; cursor:pointer; }
+  #arclight-view-help,.work-caption { margin-top:8px; font-size:.76rem; color:var(--ink-muted); }
+  [hidden] { display:none !important; }
+  @media(max-width:800px) {
+    arclight-workbench { grid-template-columns:minmax(0,1fr); }
+    .work-stage { min-height:0; aspect-ratio:1.17; }
+    .work-controls { padding:17px 19px 20px; }
+  }
+</style>

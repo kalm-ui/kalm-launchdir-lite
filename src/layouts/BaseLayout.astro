@@ -1,0 +1,253 @@
+---
+import "../styles/global.css";
+import { NAV_ITEMS, SITE } from "../data/site";
+import { withBase } from "../utils/paths";
+
+interface Props {
+  title?: string;
+  description?: string;
+  activePath?: string;
+}
+
+const {
+  title = `${SITE.brand} — CRI-98 Architectural Desk Lamp`,
+  description = SITE.description,
+  activePath = "/",
+} = Astro.props;
+
+const fontCss = `
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("${withBase("/fonts/display-400.woff2")}") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("${withBase("/fonts/display-600.woff2")}") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("${withBase("/fonts/inter-latin-400-normal.woff2")}") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("${withBase("/fonts/inter-latin-500-normal.woff2")}") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("${withBase("/fonts/inter-latin-600-normal.woff2")}") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("${withBase("/fonts/inter-latin-700-normal.woff2")}") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("${withBase("/fonts/jetbrains-mono-latin-400-normal.woff2")}") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("${withBase("/fonts/jetbrains-mono-latin-500-normal.woff2")}") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+`;
+
+const ogImage = withBase("/og.svg");
+---
+
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={ogImage} />
+    <link rel="icon" type="image/svg+xml" href={withBase("/favicon.svg")} />
+    <style is:inline set:html={fontCss} />
+    <script is:inline>
+      (function () {
+        try {
+          var saved = localStorage.getItem("arclight-theme");
+          if (saved === "dark" || saved === "light") {
+            document.documentElement.setAttribute("data-theme", saved);
+          }
+        } catch (_) {}
+      })();
+    </script>
+    </head>
+  <body class="flex min-h-screen flex-col overflow-x-clip">
+    <!-- Monumental Institutional Header + Hairline Coordinate Bar -->
+    <header class="relative z-40 bg-[var(--bg)]">
+      <div class="border-b mono-rule">
+        <div class="mx-auto flex max-w-[1360px] items-center justify-between gap-4 px-5 py-4 sm:px-8">
+          <a
+            href={withBase("/")}
+            class="flex items-center gap-3 font-display text-base font-semibold uppercase tracking-[0.12em] text-[var(--ink)]"
+          >
+            <span aria-hidden="true" class="inline-block h-2.5 w-6 bg-[var(--accent)]"></span>
+            <span>{SITE.brand}</span>
+          </a>
+
+          <nav aria-label="Primary" class="hidden items-center gap-7 md:flex">
+            {
+              NAV_ITEMS.map((item) => {
+                const isActive = activePath === item.href;
+                return (
+                  <a
+                    href={withBase(item.href)}
+                    aria-current={isActive ? "page" : undefined}
+                    class:list={[
+                      "font-mono text-xs uppercase tracking-[0.12em] transition-colors",
+                      isActive
+                        ? "font-medium text-[var(--accent-ink)]"
+                        : "text-[var(--ink-muted)] hover:text-[var(--ink)]",
+                    ]}
+                  >
+                    {item.label}
+                  </a>
+                );
+              })
+            }
+          </nav>
+
+          <div class="flex items-center gap-2">
+            <button
+              id="theme-toggle"
+              type="button"
+              aria-label="Toggle color theme"
+              class="inline-flex h-8 items-center border mono-rule bg-[var(--surface)] px-2.5 font-mono text-[11px] uppercase tracking-wider text-[var(--ink)] hover:border-[var(--ink)]"
+            >
+              <span id="theme-toggle-label">DARK</span>
+            </button>
+
+            <button
+              id="mobile-nav-btn"
+              type="button"
+              aria-expanded="false"
+              aria-controls="mobile-nav"
+              aria-label="Toggle navigation"
+              class="inline-flex h-8 items-center border mono-rule bg-[var(--surface)] px-2.5 font-mono text-[11px] uppercase tracking-wider text-[var(--ink)] md:hidden"
+            >
+              MENU
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="mobile-nav" class="hidden border-b mono-rule bg-[var(--surface)] md:hidden">
+        <nav aria-label="Mobile" class="mx-auto flex max-w-[1360px] flex-col px-5 py-2">
+          {
+            NAV_ITEMS.map((item) => {
+              const isActive = activePath === item.href;
+              return (
+                <a
+                  href={withBase(item.href)}
+                  aria-current={isActive ? "page" : undefined}
+                  class:list={[
+                    "border-b mono-rule py-3 font-mono text-xs uppercase tracking-wider last:border-b-0",
+                    isActive ? "font-medium text-[var(--accent-ink)]" : "text-[var(--ink)]",
+                  ]}
+                >
+                  {item.label}
+                </a>
+              );
+            })
+          }
+        </nav>
+      </div>
+    </header>
+
+    <div class="flex-1 min-w-0">
+      <slot />
+    </div>
+
+    <footer class="mt-20 border-t mono-rule bg-[var(--bg)]">
+      <div class="mx-auto flex max-w-[1360px] flex-col gap-6 px-5 py-10 sm:px-8 md:flex-row md:items-center md:justify-between">
+        <div>
+          <p class="font-display text-sm font-semibold uppercase tracking-[0.12em] text-[var(--ink)]">
+            {SITE.brand}
+          </p>
+          <p class="mt-1 text-xs text-[var(--ink-muted)]">{SITE.tagline}</p>
+        </div>
+
+        <nav aria-label="Footer" class="flex flex-wrap gap-6">
+          {
+            NAV_ITEMS.map((item) => (
+              <a
+                href={withBase(item.href)}
+                class="font-mono text-xs uppercase tracking-wider text-[var(--ink-muted)] hover:text-[var(--ink)]"
+              >
+                {item.label}
+              </a>
+            ))
+          }
+        </nav>
+
+        <p class="font-mono text-xs text-[var(--ink-muted)]">
+          &copy; {new Date().getFullYear()} {SITE.copyright}
+        </p>
+      </div>
+    </footer>
+
+    <script>
+      const root = document.documentElement;
+      const toggleBtn = document.getElementById("theme-toggle");
+      const toggleLabel = document.getElementById("theme-toggle-label");
+
+      function syncTheme() {
+        const current = root.getAttribute("data-theme") === "dark" ? "dark" : "light";
+        if (toggleLabel) toggleLabel.textContent = current === "dark" ? "LIGHT" : "DARK";
+      }
+
+      syncTheme();
+
+      toggleBtn?.addEventListener("click", () => {
+        const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        root.setAttribute("data-theme", next);
+        try {
+          localStorage.setItem("arclight-theme", next);
+        } catch {
+          // ignore
+        }
+        syncTheme();
+      });
+
+      const mobileBtn = document.getElementById("mobile-nav-btn");
+      const mobileNav = document.getElementById("mobile-nav");
+      mobileBtn?.addEventListener("click", () => {
+        const isOpen = mobileNav && !mobileNav.classList.contains("hidden");
+        mobileNav?.classList.toggle("hidden", Boolean(isOpen));
+        mobileBtn.setAttribute("aria-expanded", String(!isOpen));
+        mobileBtn.textContent = isOpen ? "MENU" : "CLOSE";
+      });
+    </script>
+    </body>
+</html>
